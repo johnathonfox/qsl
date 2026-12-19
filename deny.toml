@@ -22,64 +22,12 @@ all-features = true
 version = 2
 yanked = "deny"
 ignore = [
-    # --- Servo-transitive advisories ---
-    #
-    # bincode 1.3.3 — unmaintained (RUSTSEC-2025-0141). Author
-    # deprecated the 1.x series after a harassment incident; upstream
-    # considers 1.3.3 a complete release. Pulled in via `webrender
-    # 0.68` → `servo`. Not a vulnerability, informational only.
-    # Revisit when Servo migrates webrender to a maintained serializer
-    # (postcard / rkyv / bitcode).
-    "RUSTSEC-2025-0141",
-
-    # --- Timing side-channels in Servo-transitive crypto crates ---
-    #
-    # Both advisories are real timing side-channels in cryptographic signing
-    # / key operations, but neither is reachable in QSL's use of Servo:
-    # `qsl_renderer::servo::apply_reader_pane_preferences` disables
-    # every DOM API (serviceworker, webrtc, webgpu, …) that could let email
-    # content reach WebCrypto's `SubtleCrypto` — the only path the reader
-    # pipeline could exercise these crates through. The sanitizer upstream
-    # also strips `<script>` tags before `render()`, so no DOM JS runs at
-    # all. Revisit if a future phase enables SubtleCrypto in rendered
-    # content.
-    "RUSTSEC-2025-0144", # ml-dsa 0.0.4 — timing side-channel in ML-DSA Decompose
-    "RUSTSEC-2023-0071", # rsa 0.9.10 — Marvin Attack (no safe upgrade upstream)
-
     # paste 1.0.15 — unmaintained (RUSTSEC-2024-0436). Transitive dep pulled
     # in through Turso / clap ancestry. The advisory is informational, not a
     # vulnerability; upstream recommends `pastey` as a drop-in, but we're
     # not in a position to force that substitution through our dep graph.
     # Revisit when Turso or clap bump to a paste-free release.
     "RUSTSEC-2024-0436",
-
-    # Unmaintained-advisory ignores for the Tauri 2 desktop shell (Phase 0
-    # Week 5). Tauri's Linux backend pulls in the gtk-rs GTK3 bindings
-    # transitively via tao/wry/tray-icon/muda. The upstream recommendation
-    # is gtk4-rs, but Tauri 2 has not yet migrated. These are
-    # informational unmaintained advisories, not vulnerabilities. Revisit
-    # when Tauri ships a GTK4 backend.
-    "RUSTSEC-2024-0411", # atk / gtk-rs GTK3
-    "RUSTSEC-2024-0412", # atk-sys / gtk-rs GTK3
-    "RUSTSEC-2024-0413", # gdk / gtk-rs GTK3
-    "RUSTSEC-2024-0414", # gdk-pixbuf / gtk-rs GTK3 (direct dep via linux_gtk)
-    "RUSTSEC-2024-0415", # gdk-sys / gtk-rs GTK3
-    "RUSTSEC-2024-0416", # gdkx11 / gtk-rs GTK3
-    "RUSTSEC-2024-0417", # glib / gtk-rs GTK3 (direct dep via linux_gtk)
-    "RUSTSEC-2024-0418", # gtk / gtk-rs GTK3
-    "RUSTSEC-2024-0419", # gtk-sys / gtk-rs GTK3
-    "RUSTSEC-2024-0420", # gtk3-macros / gtk-rs GTK3
-
-    # RUSTSEC-2024-0429 — `glib 0.18` `VariantStrIter::impl_get` unsound:
-    # `&p` passed to a C out-parameter function, which recent rustc
-    # optimizations now disregard, leading to NULL-deref panics on iter.
-    # Not reachable in QSL: we never construct a `glib::Variant`
-    # containing nested strings, nor call `VariantStrIter`. The Tauri 2
-    # Linux backend uses glib GObject methods + signal handlers, not
-    # Variant container iteration. Revisit when Tauri / gtk-rs migrate
-    # to GTK4 (the issue is fixed in `glib 0.19+`, which requires the
-    # gtk-rs 0.19 / GTK4 family).
-    "RUSTSEC-2024-0429",
 
     # proc-macro-error — unmaintained (replaced by proc-macro-error2).
     # Pulled in transitively via tauri-codegen → rfd / file-dialog stacks.
@@ -100,6 +48,18 @@ ignore = [
     "RUSTSEC-2025-0081", # unic-char-property
     "RUSTSEC-2025-0098", # unic-ucd-version
     "RUSTSEC-2025-0100", # unic-ucd-ident
+
+    # Unmaintained transitive crates with no safe upstream upgrade available.
+    # Chrono remains required by async-imap and multiple other dependencies.
+    "RUSTSEC-2026-0543",
+    # async-imap still depends on pin-utils; no maintained replacement is
+    # available through an upstream release.
+    "RUSTSEC-2026-0441",
+    # zbus/zvariant are pulled in by the desktop keyring and notification
+    # stacks; upstream has not published safe replacement releases yet.
+    "RUSTSEC-2026-0371", # zbus_names
+    "RUSTSEC-2026-0370", # zvariant
+    "RUSTSEC-2026-0372", # zvariant_derive
 ]
 
 [licenses]
