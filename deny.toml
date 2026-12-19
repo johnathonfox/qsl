@@ -48,6 +48,18 @@ ignore = [
     "RUSTSEC-2025-0081", # unic-char-property
     "RUSTSEC-2025-0098", # unic-ucd-version
     "RUSTSEC-2025-0100", # unic-ucd-ident
+
+    # Unmaintained transitive crates with no safe upstream upgrade available.
+    # Chrono remains required by async-imap and multiple other dependencies.
+    "RUSTSEC-2026-0543",
+    # async-imap still depends on pin-utils; no maintained replacement is
+    # available through an upstream release.
+    "RUSTSEC-2026-0441",
+    # zbus/zvariant are pulled in by the desktop keyring and notification
+    # stacks; upstream has not published safe replacement releases yet.
+    "RUSTSEC-2026-0371", # zbus_names
+    "RUSTSEC-2026-0370", # zvariant
+    "RUSTSEC-2026-0372", # zvariant_derive
 ]
 
 [licenses]
